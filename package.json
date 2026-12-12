@@ -1,0 +1,33 @@
+{
+  "name": "sightline",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Sightline is a seat-booking sample. Pick a stadium or a cinema, then look at the match or the film from the seat.",
+  "scripts": {
+    "dev": "vite --port 3020",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview --port 3020"
+  },
+  "dependencies": {
+    "@hookform/resolvers": "^5.2.2",
+    "@react-spring/three": "^10.1.2",
+    "@react-three/drei": "^10.7.7",
+    "@react-three/fiber": "^9.4.2",
+    "@react-three/postprocessing": "^3.2.2",
+    "react": "^19.2.1",
+    "react-dom": "^19.2.1",
+    "react-hook-form": "^7.68.0",
+    "react-router": "^7.10.1",
+    "three": "^0.181.2",
+    "zod": "^4.1.13"
+  },
+  "devDependencies": {
+    "@types/react": "^19.2.7",
+    "@types/react-dom": "^19.2.3",
+    "@types/three": "^0.181.0",
+    "@vitejs/plugin-react": "^4.5.2",
+    "typescript": "^5.9.3",
+    "vite": "^6.3.5"
+  }
+}
