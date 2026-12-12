@@ -39,11 +39,12 @@ export function CinemaShell() {
         <meshStandardMaterial color="#120c10" roughness={0.94} />
       </mesh>
       {[0, 1, 2, 3, 4, 5, 6].map((row) => (
-        <mesh key={row} position={[0, row * 0.36 - 0.02, 1.15 + row * 1.08]} receiveShadow>
-          <boxGeometry args={[7.4, 0.08, 0.92]} />
-          <meshStandardMaterial color="#1c1014" />
+        <mesh key={row} position={[0, row * 0.28 - 0.02, 0.85 + row * 0.78]} receiveShadow>
+          <boxGeometry args={[7.6, 0.08, 0.78]} />
+          <meshStandardMaterial color="#2a161c" />
         </mesh>
       ))}
+      <pointLight position={[0, 4.8, 3.4]} intensity={14} distance={12} decay={2} color="#f3d7c4" />
       <mesh position={[-4.15, 2.2, 2]}>
         <boxGeometry args={[0.35, 4.4, 10]} />
         <meshStandardMaterial color="#2a1218" roughness={0.86} />

@@ -42,32 +42,39 @@ button { cursor: pointer; }
   overflow: hidden;
   transition: transform 180ms ease, filter 180ms ease;
 }
+.door span, .door strong, .door em { position: relative; z-index: 1; }
 .door span { font-size: 12px; letter-spacing: 0.18em; text-transform: uppercase; }
 .door strong { font-size: clamp(40px, 4vw, 68px); letter-spacing: -0.045em; line-height: 0.88; }
-.door em { max-width: 26ch; font-style: normal; opacity: 0.82; }
-.door:hover { filter: saturate(1.15) brightness(1.08); }
+.door em { max-width: 26ch; font-style: normal; opacity: 0.88; }
+.door::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-repeat: no-repeat;
+  background-size: 100% 100%, cover;
+  transform: scale(1.04);
+  transition: transform 700ms ease;
+}
+.door:hover::before { transform: scale(1.1); }
 .door-stadium {
-  background:
-    repeating-linear-gradient(-18deg, transparent, transparent 14px, rgba(255, 176, 32, 0.05) 14px, rgba(255, 176, 32, 0.05) 15px),
-    radial-gradient(circle at 50% 110%, #1b6b3a, #070b14 60%);
+  background: #070b14;
   font-family: "Arial Narrow", Impact, sans-serif;
 }
+.door-stadium::before {
+  background-image:
+    linear-gradient(to top, #070b14 0%, rgba(7, 11, 20, 0.88) 18%, rgba(7, 11, 20, 0.22) 46%, rgba(7, 11, 20, 0.5) 100%),
+    url("/stadium-door.jpg");
+  background-position: center 40%;
+}
 .door-cinema {
-  background:
-    linear-gradient(#10080c, #10080c) padding-box,
-    radial-gradient(circle at 50% 18%, #f0d7a2, transparent 22%),
-    #10080c;
+  background: #10080c;
   font-family: Georgia, "Palatino Linotype", serif;
 }
 .door-cinema::before {
-  content: "";
-  position: absolute;
-  left: 12%;
-  right: 12%;
-  top: 18%;
-  height: 8px;
-  background: #f0d7a2;
-  box-shadow: 0 0 40px #f0d7a2;
+  background-image:
+    linear-gradient(to top, #10080c 0%, rgba(16, 8, 12, 0.9) 20%, rgba(16, 8, 12, 0.2) 48%, rgba(16, 8, 12, 0.55) 100%),
+    url("/cinema-door.jpg");
+  background-position: center 28%;
 }
 
 .sheet { min-height: 100vh; padding: 28px 32px 48px; }
@@ -145,18 +152,36 @@ button { cursor: pointer; }
 .hall-bar {
   position: absolute;
   z-index: 2;
-  top: 0;
-  left: 0;
-  right: 0;
-  display: flex;
+  top: 16px;
+  left: 16px;
+  right: 16px;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
   align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  padding: 16px 20px 28px;
-  background: linear-gradient(to bottom, rgba(0, 0, 0, 0.55), transparent);
+  gap: 18px;
+  padding: 12px 14px 12px 18px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 20px;
+  background: rgba(8, 8, 10, 0.78);
+  backdrop-filter: blur(18px);
 }
-.hall-bar a { text-decoration: none; margin-right: 14px; letter-spacing: 0.16em; text-transform: uppercase; font-size: 12px; }
-.hall-bar strong { font-size: 18px; }
+.hall-brand {
+  text-decoration: none;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  font-size: 11px;
+  opacity: 0.72;
+}
+.hall-title { display: grid; gap: 4px; justify-items: center; text-align: center; }
+.hall-title span { font-size: 11px; letter-spacing: 0.22em; text-transform: uppercase; color: #f4f1ea; }
+.hall-title strong { font-size: clamp(32px, 4vw, 46px); line-height: 0.9; letter-spacing: -0.04em; text-shadow: 0 0 28px currentColor; }
+.hall-guest {
+  margin: 0;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  font-size: 14px;
+}
 .hall-dock {
   position: absolute;
   z-index: 2;
@@ -175,6 +200,7 @@ button { cursor: pointer; }
 .dock-title { font-size: 22px; letter-spacing: -0.03em; }
 .hall-dock .quiet { color: rgba(244, 241, 234, 0.72); }
 .dock-note { color: #ffb4a8; }
+.dock-credit { margin: 0; color: rgba(244, 241, 234, 0.72); font-size: 13px; }
 .legend { display: flex; gap: 14px; font-size: 12px; letter-spacing: 0.04em; }
 .legend span { display: flex; align-items: center; gap: 6px; }
 .swatch { width: 10px; height: 10px; border-radius: 99px; display: inline-block; }
@@ -192,14 +218,45 @@ button { cursor: pointer; }
   color: #141414;
 }
 .hall-dock button:disabled { opacity: 0.38; cursor: default; }
+.hall-cinema .hall-dock.is-waiting {
+  left: 16px;
+  right: 16px;
+  bottom: 16px;
+  width: auto;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 10px 14px;
+}
+.hall-cinema .hall-dock.is-waiting .dock-title { font-size: 15px; white-space: nowrap; }
+.hall-cinema .hall-dock.is-waiting .quiet,
+.hall-cinema .hall-dock.is-waiting button { display: none; }
+.hall-cinema .hall-dock.is-waiting .legend { margin-left: auto; }
 .hall-stadium { background: #05070c; }
-.hall-stadium .hall-bar strong, .hall-stadium .dock-title {
+.hall-stadium .hall-bar {
+  border-color: rgba(255, 176, 32, 0.55);
+  background: linear-gradient(180deg, rgba(28, 36, 58, 0.94), rgba(5, 7, 12, 0.9));
+  box-shadow: inset 0 -2px 0 #ffb020, 0 16px 40px rgba(0, 0, 0, 0.35);
+}
+.hall-stadium .hall-title strong, .hall-stadium .dock-title {
   font-family: "Arial Narrow", Impact, sans-serif;
   letter-spacing: 0.04em;
   text-transform: uppercase;
+  color: #ffb020;
 }
 .hall-cinema { background: #10080c; }
-.hall-cinema .hall-bar strong, .hall-cinema .dock-title { font-family: Georgia, serif; font-weight: 500; text-transform: none; letter-spacing: 0; }
+.hall-cinema .hall-bar {
+  border-color: rgba(240, 215, 162, 0.55);
+  background: linear-gradient(180deg, rgba(48, 28, 22, 0.94), rgba(16, 8, 12, 0.9));
+  box-shadow: inset 0 -2px 0 #f0d7a2, 0 16px 40px rgba(0, 0, 0, 0.35);
+}
+.hall-cinema .hall-title strong, .hall-cinema .dock-title {
+  font-family: Georgia, serif;
+  font-weight: 500;
+  text-transform: none;
+  letter-spacing: 0;
+  color: #f0d7a2;
+}
 .seat-tag {
   display: inline-block;
   padding: 4px 8px;
@@ -214,9 +271,18 @@ button { cursor: pointer; }
   .doors { grid-template-columns: 1fr; }
   .door { min-height: 34vh; }
   .guest-stadium .split { grid-template-columns: 1fr; }
-  .hall-bar { align-items: flex-start; }
+  .hall-bar { grid-template-columns: 1fr auto; }
+  .hall-brand { display: none; }
+  .hall-cinema .hall-dock.is-waiting {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+  }
+  .hall-cinema .hall-dock.is-waiting .dock-credit { grid-column: 1 / -1; }
+  .hall-cinema .hall-dock.is-waiting .legend { margin-left: 0; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .door { transition: none; }
+  .door, .door::before { transition: none; }
+  .door::before, .door:hover::before { transform: none; }
 }

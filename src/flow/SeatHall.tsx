@@ -59,24 +59,23 @@ export function SeatHall() {
   return (
     <main className={`hall hall-${place.id}`}>
       <header className="hall-bar">
-        <div>
-          <Link to="/">Sightline</Link>
+        <Link to="/" className="hall-brand">Sightline</Link>
+        <div className="hall-title">
+          <span>{place.kicker}</span>
           <strong>{place.title}</strong>
         </div>
-        <p>
-          {guest.name} · 3 / 3
-        </p>
+        <p className="hall-guest">{guest.name}</p>
       </header>
       <Canvas
         shadows
         dpr={[1, 1.75]}
         gl={{ antialias: true, toneMapping: THREE.ACESFilmicToneMapping }}
-        camera={{ position: place.overview.position, fov: place.id === "stadium" ? 40 : 48, near: 0.08, far: 80 }}
+        camera={{ position: place.overview.position, fov: 40, near: 0.08, far: 80 }}
         className="hall-canvas"
       >
         <Hall place={place} selectedIds={seatIds} blocked={blocked} onPick={onPick} />
       </Canvas>
-      <aside className="hall-dock">
+      <aside className={seat ? "hall-dock" : "hall-dock is-waiting"}>
         <p className="dock-title">{label}</p>
         <p className="quiet">
           {seat
@@ -84,8 +83,8 @@ export function SeatHall() {
             : `Sit, and the view moves to ${place.stageName}.`}
         </p>
         {note ? <p className="dock-note">{note}</p> : null}
-        {stepFree && !seat ? <p className="quiet">Front row only.</p> : null}
-        {place.id === "cinema" ? <p className="quiet">Sintel, Blender Foundation.</p> : null}
+        {stepFree && !seat ? <p className="dock-note">Front row only.</p> : null}
+        {place.id === "cinema" ? <p className="dock-credit">Sintel, Blender Foundation.</p> : null}
         <div className="legend">
           <span><i className="swatch free" /> Free</span>
           <span><i className="swatch taken" /> Taken</span>

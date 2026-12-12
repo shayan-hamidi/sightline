@@ -1,7 +1,8 @@
-import { useFrame } from "@react-three/fiber";
+import { useFrame, useThree } from "@react-three/fiber";
 import { Bloom, EffectComposer, Vignette } from "@react-three/postprocessing";
 import { useSpring } from "@react-spring/three";
 import { useMemo } from "react";
+import * as THREE from "three";
 import type { PlaceModel, Vec3 } from "../places/model";
 import { eyeFromSeat } from "../places/model";
 import { Chair } from "./Chair";
@@ -16,20 +17,29 @@ type HallProps = {
 
 const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-function CameraRig({ position, target }: { position: Vec3; target: Vec3 }) {
+function CameraRig({ position, target, fov, lift }: { position: Vec3; target: Vec3; fov: number; lift: boolean }) {
+  const narrow = useThree((state) => state.size.width / state.size.height < 1.15);
+  const raised = lift && narrow;
   const spring = useSpring({
     px: position[0],
-    py: position[1],
-    pz: position[2],
+    py: position[1] + (raised ? 2.5 : 0),
+    pz: position[2] + (raised ? 3.4 : 0),
     tx: target[0],
-    ty: target[1],
+    ty: target[1] - (raised ? 0.5 : 0),
     tz: target[2],
+    fov: fov + (raised ? 8 : 0),
     config: calm ? { duration: 0 } : { mass: 1.2, tension: 78, friction: 20 },
   });
 
   useFrame((state) => {
-    state.camera.position.set(spring.px.get(), spring.py.get(), spring.pz.get());
-    state.camera.lookAt(spring.tx.get(), spring.ty.get(), spring.tz.get());
+    const camera = state.camera as THREE.PerspectiveCamera;
+    camera.position.set(spring.px.get(), spring.py.get(), spring.pz.get());
+    camera.lookAt(spring.tx.get(), spring.ty.get(), spring.tz.get());
+    const next = spring.fov.get();
+    if (Math.abs(camera.fov - next) > 0.05) {
+      camera.fov = next;
+      camera.updateProjectionMatrix();
+    }
   });
 
   return null;
@@ -39,6 +49,7 @@ export function Hall({ place, selectedIds, blocked, onPick }: HallProps) {
   const selected = place.seats.find((seat) => seat.id === selectedIds[0]) ?? null;
   const chosen = useMemo(() => new Set(selectedIds), [selectedIds]);
   const view = selected ? eyeFromSeat(selected, place.stage) : place.overview;
+  const fov = place.id === "cinema" ? (selected ? 40 : 50) : 40;
 
   return (
     <>
@@ -54,7 +65,7 @@ export function Hall({ place, selectedIds, blocked, onPick }: HallProps) {
         shadow-mapSize-height={1024}
       />
       {place.id === "cinema" ? <pointLight position={place.stage} intensity={6} distance={14} color="#f0d7a2" decay={2} /> : null}
-      <CameraRig position={view.position} target={view.target} />
+      <CameraRig position={view.position} target={view.target} fov={fov} lift={place.id === "cinema" && !selected} />
       {place.id === "stadium" ? <StadiumShell /> : <CinemaShell />}
       {place.seats.map((seat) => (
         <Chair
