@@ -1,5 +1,5 @@
 import { useFrame } from "@react-three/fiber";
-import { useLayoutEffect, useMemo, useRef } from "react";
+import { useMemo, useRef } from "react";
 import * as THREE from "three";
 import { netMap, pitchMap } from "./paint";
 
@@ -94,48 +94,6 @@ function Goal({ x, facing }: { x: number; facing: 1 | -1 }) {
   );
 }
 
-function FarStand() {
-  const cushions = useRef<THREE.InstancedMesh>(null);
-  const backs = useRef<THREE.InstancedMesh>(null);
-  useLayoutEffect(() => {
-    const cushion = cushions.current;
-    const back = backs.current;
-    if (!cushion || !back) return;
-    const dummy = new THREE.Object3D();
-    let index = 0;
-    for (let row = 0; row < 9; row += 1) {
-      for (let col = 0; col < 26; col += 1) {
-        const x = (col - 12.5) * 0.46;
-        const y = 0.28 + row * 0.3;
-        const z = -6.55 - row * 0.68;
-        dummy.position.set(x, y, z);
-        dummy.rotation.set(0, 0, 0);
-        dummy.updateMatrix();
-        cushion.setMatrixAt(index, dummy.matrix);
-        dummy.position.set(x, y + 0.16, z - 0.14);
-        dummy.updateMatrix();
-        back.setMatrixAt(index, dummy.matrix);
-        index += 1;
-      }
-    }
-    cushion.instanceMatrix.needsUpdate = true;
-    back.instanceMatrix.needsUpdate = true;
-  }, []);
-  const count = 9 * 26;
-  return (
-    <group>
-      <instancedMesh ref={cushions} args={[undefined, undefined, count]}>
-        <boxGeometry args={[0.32, 0.1, 0.32]} />
-        <meshStandardMaterial color="#1a3a66" roughness={0.7} />
-      </instancedMesh>
-      <instancedMesh ref={backs} args={[undefined, undefined, count]}>
-        <boxGeometry args={[0.32, 0.28, 0.06]} />
-        <meshStandardMaterial color="#163458" roughness={0.7} />
-      </instancedMesh>
-    </group>
-  );
-}
-
 function Tower({ position }: { position: [number, number, number] }) {
   return (
     <group position={position}>
@@ -203,9 +161,8 @@ export function StadiumShell() {
           <meshStandardMaterial color={index % 2 === 0 ? "#c23b3b" : "#f4f7f2"} />
         </mesh>
       ))}
-      <FarStand />
-      <mesh position={[0, 1.15, -9.6]}>
-        <boxGeometry args={[14, 2.6, 0.35]} />
+      <mesh position={[0, 2.3, -14.7]}>
+        <boxGeometry args={[12.4, 4.6, 0.35]} />
         <meshStandardMaterial color="#121820" />
       </mesh>
       {[-9.4, 9.4].map((x) => (
@@ -215,7 +172,13 @@ export function StadiumShell() {
         </mesh>
       ))}
       {[0, 1, 2, 3, 4, 5, 6, 7].map((row) => (
-        <mesh key={row} position={[0, 0.08 + row * 0.36, 6.7 + row * 0.82]} receiveShadow>
+        <mesh key={`near-${row}`} position={[0, 0.08 + row * 0.36, 6.7 + row * 0.82]} receiveShadow>
+          <boxGeometry args={[10.2, 0.1, 0.7]} />
+          <meshStandardMaterial color="#1a212b" />
+        </mesh>
+      ))}
+      {[0, 1, 2, 3, 4, 5, 6, 7].map((row) => (
+        <mesh key={`far-${row}`} position={[0, 0.08 + row * 0.36, -6.7 - row * 0.82]} receiveShadow>
           <boxGeometry args={[10.2, 0.1, 0.7]} />
           <meshStandardMaterial color="#1a212b" />
         </mesh>

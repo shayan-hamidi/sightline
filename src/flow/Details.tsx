@@ -1,9 +1,11 @@
 import { zodResolver } from "@hookform/resolvers/zod";
+import { useEffect, useRef, useState } from "react";
 import { useForm, type Resolver } from "react-hook-form";
-import { Link, Navigate, useNavigate, useParams } from "react-router";
+import { Navigate, useNavigate, useParams } from "react-router";
 import { z } from "zod";
 import { useBooking } from "../booking/store";
 import { isPlaceId, places, type PlaceId, type PlaceModel } from "../places/model";
+import { BackLink, HomeMark } from "./nav";
 
 type Fields = { name: string; email: string; detail: string };
 
@@ -19,6 +21,81 @@ const cinemaSchema = z.object({
   detail: z.string().trim().min(2, "Say if you need a step-free seat"),
 });
 
+const parties = [
+  ["1", "1 seat"],
+  ["2", "2 seats together"],
+  ["3", "3 seats together"],
+  ["4", "4 seats together"],
+] as const;
+
+function PartyMenu({ value, onChange }: { value: string; onChange: (value: string) => void }) {
+  const [open, setOpen] = useState(false);
+  const root = useRef<HTMLDivElement>(null);
+  const current = parties.find(([item]) => item === value)?.[1] ?? "1 seat";
+
+  useEffect(() => {
+    if (!open) return;
+    const onPointer = (event: PointerEvent) => {
+      if (!root.current?.contains(event.target as Node)) setOpen(false);
+    };
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setOpen(false);
+    };
+    document.addEventListener("pointerdown", onPointer);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("pointerdown", onPointer);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [open]);
+
+  return (
+    <div className={open ? "party is-open" : "party"} ref={root}>
+      <button
+        type="button"
+        className="party-trigger"
+        aria-haspopup="listbox"
+        aria-expanded={open}
+        onClick={() => setOpen((next) => !next)}
+        onKeyDown={(event) => {
+          if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
+          event.preventDefault();
+          const index = Math.max(0, parties.findIndex(([item]) => item === value));
+          const step = event.key === "ArrowDown" ? 1 : -1;
+          const next = parties[(index + step + parties.length) % parties.length];
+          if (next) onChange(next[0]);
+          setOpen(true);
+        }}
+      >
+        {current}
+        <i aria-hidden="true" />
+      </button>
+      {open ? (
+        <ul className="party-menu" role="listbox">
+          {parties.map(([item, label]) => (
+            <li key={item}>
+              <button
+                type="button"
+                role="option"
+                aria-selected={item === value}
+                className={item === value ? "is-on" : ""}
+                onClick={(event) => {
+                  event.preventDefault();
+                  event.stopPropagation();
+                  onChange(item);
+                  setOpen(false);
+                }}
+              >
+                {label}
+              </button>
+            </li>
+          ))}
+        </ul>
+      ) : null}
+    </div>
+  );
+}
+
 const resolverFor = (id: PlaceId): Resolver<Fields> => {
   if (id === "stadium") return zodResolver(stadiumSchema) as unknown as Resolver<Fields>;
   return zodResolver(cinemaSchema) as unknown as Resolver<Fields>;
@@ -26,18 +103,27 @@ const resolverFor = (id: PlaceId): Resolver<Fields> => {
 
 function PlaceForm({ place }: { place: PlaceModel }) {
   const navigate = useNavigate();
-  const { saveGuest } = useBooking();
+  const { guest, saveGuest } = useBooking();
+  const remembered = guest?.place === place.id ? guest : null;
   const form = useForm<Fields>({
     resolver: resolverFor(place.id),
-    defaultValues: { name: "", email: "", detail: place.id === "stadium" ? "1" : "" },
+    defaultValues: {
+      name: remembered?.name ?? "",
+      email: remembered?.email ?? "",
+      detail: remembered?.detail ?? (place.id === "stadium" ? "1" : "Any seat"),
+    },
   });
+  const access = form.watch("detail");
 
   const error = (key: keyof Fields) => form.formState.errors[key]?.message;
 
   return (
     <main className={`sheet sheet-${place.id}`}>
       <header className="sheet-top">
-        <Link to="/">Sightline</Link>
+        <div className="sheet-nav">
+          <HomeMark />
+          <BackLink to="/" />
+        </div>
         <p>2 / 3 · {place.title}</p>
       </header>
       <form
@@ -67,16 +153,15 @@ function PlaceForm({ place }: { place: PlaceModel }) {
               <input {...form.register("email")} type="email" autoComplete="email" />
               {error("email") ? <small>{error("email")}</small> : null}
             </label>
-            <label className="wide">
-              Party
-              <select {...form.register("detail")}>
-                <option value="1">1 seat</option>
-                <option value="2">2 seats together</option>
-                <option value="3">3 seats together</option>
-                <option value="4">4 seats together</option>
-              </select>
+            <div className="wide party-field">
+              <span>Party</span>
+              <PartyMenu
+                value={form.watch("detail")}
+                onChange={(value) => form.setValue("detail", value, { shouldValidate: true })}
+              />
+              <input type="hidden" {...form.register("detail")} />
               {error("detail") ? <small>{error("detail")}</small> : null}
-            </label>
+            </div>
           </div>
         ) : null}
         {place.id === "cinema" ? (
@@ -91,21 +176,24 @@ function PlaceForm({ place }: { place: PlaceModel }) {
               <input {...form.register("email")} type="email" autoComplete="email" />
               {error("email") ? <small>{error("email")}</small> : null}
             </label>
-            <fieldset>
-              <legend>Access</legend>
-              <label className="check">
-                <input type="radio" value="Any seat" {...form.register("detail")} />
-                Any seat
-              </label>
-              <label className="check">
-                <input type="radio" value="Step-free seat" {...form.register("detail")} />
-                Step-free seat
-              </label>
-              {error("detail") ? <small>{error("detail")}</small> : null}
-            </fieldset>
+            <div className="access" role="radiogroup" aria-label="Access">
+              {(
+                [
+                  ["Any seat", "Anywhere in the house"],
+                  ["Step-free seat", "Front row, no steps"],
+                ] as const
+              ).map(([value, hint]) => (
+                <label key={value} className={access === value ? "is-on" : ""}>
+                  <input type="radio" value={value} {...form.register("detail")} />
+                  <strong>{value === "Step-free seat" ? "Step-free" : "Any seat"}</strong>
+                  <span>{hint}</span>
+                </label>
+              ))}
+            </div>
+            {error("detail") ? <small>{error("detail")}</small> : null}
           </>
         ) : null}
-        <button type="submit">Choose a seat</button>
+        <button type="submit">Continue to seats</button>
       </form>
     </main>
   );

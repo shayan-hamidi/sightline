@@ -5,18 +5,50 @@ body {
   color: #f4f1ea;
   font-family: "Segoe UI", sans-serif;
 }
+html {
+  scrollbar-width: thin;
+  scrollbar-color: #c9b27a #161616;
+}
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: #161616; }
+::-webkit-scrollbar-thumb { background: #c9b27a; border: 2px solid #161616; border-radius: 99px; }
 a { color: inherit; }
 button, input, select { font: inherit; color: inherit; }
 button { cursor: pointer; }
+.home, .back {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  padding: 0 14px;
+  border: 1px solid rgba(244, 241, 234, 0.32);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.06);
+  text-decoration: none;
+  font-family: "Segoe UI", sans-serif;
+  font-size: 12px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.home span {
+  width: 8px;
+  height: 8px;
+  border-radius: 99px;
+  background: currentColor;
+  box-shadow: 0 0 0 4px rgba(244, 241, 234, 0.12);
+}
+.back { letter-spacing: 0.04em; text-transform: none; font-size: 13px; }
+.back::before { content: "←"; }
+.home:hover, .back:hover { background: rgba(255, 255, 255, 0.14); }
 :focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
 
 .choose {
-  min-height: 100vh;
+  height: 100dvh;
   display: grid;
-  grid-template-rows: auto 1fr;
+  grid-template-rows: auto minmax(0, 1fr);
+  overflow: hidden;
 }
-.choose-head { padding: 28px 32px 8px; }
-.brand { margin: 0; letter-spacing: 0.22em; text-transform: uppercase; font-size: 12px; }
+.choose-head { padding: 22px 28px 10px; }
 .choose-head h1 {
   margin: 12px 0 0;
   max-width: 14ch;
@@ -36,7 +68,7 @@ button { cursor: pointer; }
   flex-direction: column;
   justify-content: flex-end;
   gap: 10px;
-  min-height: 70vh;
+  min-height: 0;
   padding: 32px;
   text-decoration: none;
   overflow: hidden;
@@ -72,9 +104,19 @@ button { cursor: pointer; }
 }
 .door-cinema::before {
   background-image:
-    linear-gradient(to top, #10080c 0%, rgba(16, 8, 12, 0.9) 20%, rgba(16, 8, 12, 0.2) 48%, rgba(16, 8, 12, 0.55) 100%),
+    linear-gradient(rgba(8, 4, 6, 0.58), rgba(8, 4, 6, 0.58)),
+    linear-gradient(to top, #10080c 0%, rgba(16, 8, 12, 0.9) 30%, rgba(16, 8, 12, 0.25) 100%),
     url("/cinema-door.jpg");
-  background-position: center 28%;
+  background-size: 100% 100%, 100% 100%, cover;
+  background-position: center, center, center 62%;
+}
+.door-credit {
+  position: relative;
+  z-index: 1;
+  font-family: "Segoe UI", sans-serif;
+  font-size: 11px;
+  letter-spacing: 0.03em;
+  opacity: 0.72;
 }
 
 .sheet { min-height: 100vh; padding: 28px 32px 48px; }
@@ -85,12 +127,12 @@ button { cursor: pointer; }
   letter-spacing: 0.16em;
   text-transform: uppercase;
 }
-.sheet-top a { text-decoration: none; }
+.sheet-nav { display: flex; align-items: center; gap: 8px; }
 .kicker { margin: 0; letter-spacing: 0.18em; text-transform: uppercase; font-size: 12px; }
 .ticket { margin: 0; opacity: 0.72; }
 .guest-form { display: grid; gap: 16px; margin-top: 40px; }
 .guest-form h1 { margin: 0; font-size: clamp(52px, 7vw, 76px); line-height: 0.88; letter-spacing: -0.045em; }
-.guest-form label, .guest-form fieldset { display: grid; gap: 8px; }
+.guest-form label, .guest-form fieldset, .party-field { display: grid; gap: 8px; }
 .guest-form input, .guest-form select {
   min-height: 48px;
   padding: 0 14px;
@@ -105,20 +147,78 @@ button { cursor: pointer; }
     #070b14;
 }
 .guest-stadium { max-width: 760px; }
-.guest-stadium h1, .guest-stadium .kicker, .guest-stadium label {
+.guest-stadium h1, .guest-stadium .kicker, .guest-stadium label, .party-field {
   font-family: "Arial Narrow", Impact, sans-serif;
   text-transform: uppercase;
   letter-spacing: 0.04em;
 }
 .guest-stadium .split { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
 .guest-stadium .wide { grid-column: 1 / -1; }
-.guest-stadium input, .guest-stadium select {
+.guest-stadium input {
   border: 0;
   border-left: 3px solid #ffb020;
   border-radius: 0;
   background: rgba(255, 255, 255, 0.04);
 }
-.guest-stadium button { background: #ffb020; color: #1c1204; border-radius: 0; letter-spacing: 0.08em; text-transform: uppercase; }
+.party { position: relative; }
+.party-trigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  min-height: 48px;
+  padding: 0 14px;
+  border: 0;
+  border-left: 3px solid #ffb020;
+  border-radius: 0;
+  background: #141c28;
+  color: #f6f1e6;
+  text-align: left;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+}
+.party-trigger i {
+  width: 8px;
+  height: 8px;
+  border-right: 2px solid #ffb020;
+  border-bottom: 2px solid #ffb020;
+  transform: rotate(45deg) translateY(-3px);
+}
+.party.is-open .party-trigger i { transform: rotate(225deg) translateY(-1px); }
+.party-menu {
+  position: absolute;
+  z-index: 4;
+  top: calc(100% + 6px);
+  left: 0;
+  right: 0;
+  margin: 0;
+  padding: 6px;
+  list-style: none;
+  background: #101722;
+  border: 1px solid rgba(255, 176, 32, 0.55);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+}
+.party-menu button {
+  width: 100%;
+  min-height: 42px;
+  padding: 0 12px;
+  border: 0;
+  border-left: 3px solid transparent;
+  background: transparent;
+  color: #f6f1e6;
+  text-align: left;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+}
+.party-menu button:hover,
+.party-menu button.is-on {
+  background: rgba(255, 176, 32, 0.14);
+  border-left-color: #ffb020;
+  color: #ffb020;
+}
+.guest-stadium button[type="submit"] { background: #ffb020; color: #1c1204; border-radius: 0; letter-spacing: 0.08em; text-transform: uppercase; }
 
 .sheet-cinema {
   background:
@@ -143,8 +243,35 @@ button { cursor: pointer; }
   background: rgba(240, 215, 162, 0.08);
   text-align: center;
 }
-.guest-cinema fieldset { border: 0; padding: 0; justify-items: center; }
-.guest-cinema .check { width: min(220px, 100%); grid-template-columns: auto 1fr; align-items: center; text-align: left; }
+.guest-cinema .access {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.guest-cinema .access label {
+  position: relative;
+  gap: 4px;
+  margin: 0;
+  padding: 14px 14px 12px;
+  border-radius: 18px;
+  border: 1px solid rgba(240, 215, 162, 0.4);
+  background: rgba(240, 215, 162, 0.06);
+  text-align: left;
+  cursor: pointer;
+}
+.guest-cinema .access input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+.guest-cinema .access strong { font-size: 18px; }
+.guest-cinema .access span { font-size: 13px; opacity: 0.72; }
+.guest-cinema .access label.is-on {
+  background: #f0d7a2;
+  color: #2a160c;
+  border-color: #f0d7a2;
+}
+.guest-cinema .access label.is-on span { opacity: 0.78; }
 .guest-cinema button { background: #f0d7a2; color: #2a160c; border-radius: 999px; }
 
 .hall { position: relative; height: 100vh; overflow: hidden; }
@@ -155,9 +282,9 @@ button { cursor: pointer; }
   top: 16px;
   left: 16px;
   right: 16px;
-  display: grid;
-  grid-template-columns: auto 1fr auto;
+  display: flex;
   align-items: center;
+  justify-content: space-between;
   gap: 18px;
   padding: 12px 14px 12px 18px;
   border: 1px solid rgba(255, 255, 255, 0.16);
@@ -165,22 +292,39 @@ button { cursor: pointer; }
   background: rgba(8, 8, 10, 0.78);
   backdrop-filter: blur(18px);
 }
-.hall-brand {
-  text-decoration: none;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-  font-size: 11px;
-  opacity: 0.72;
+.hall-nav { display: flex; align-items: center; gap: 8px; }
+.hall-title {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  display: grid;
+  gap: 4px;
+  justify-items: center;
+  text-align: center;
+  pointer-events: none;
 }
-.hall-title { display: grid; gap: 4px; justify-items: center; text-align: center; }
 .hall-title span { font-size: 11px; letter-spacing: 0.22em; text-transform: uppercase; color: #f4f1ea; }
 .hall-title strong { font-size: clamp(32px, 4vw, 46px); line-height: 0.9; letter-spacing: -0.04em; text-shadow: 0 0 28px currentColor; }
+.hall-tools { display: flex; align-items: center; gap: 8px; }
 .hall-guest {
   margin: 0;
   padding: 8px 14px;
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.08);
   font-size: 14px;
+}
+.stand-switch {
+  border: 1px solid rgba(255, 176, 32, 0.7);
+  border-radius: 999px;
+  min-height: 36px;
+  padding: 0 12px;
+  background: transparent;
+  color: #ffb020;
+  font: inherit;
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
 }
 .hall-dock {
   position: absolute;
@@ -209,15 +353,85 @@ button { cursor: pointer; }
 .hall-cinema .swatch.free { background: #6a2432; }
 .hall-cinema .swatch.yours { background: #f0d7a2; }
 .swatch.taken { background: #141414; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.28); }
-.hall-dock button {
+.dock-actions { display: grid; grid-template-columns: 1.4fr 0.8fr; gap: 8px; }
+.hall-dock .book, .hall-dock .ghost {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   min-height: 42px;
-  border: 0;
   border-radius: 999px;
   padding: 0 16px;
-  background: white;
-  color: #141414;
+  text-decoration: none;
+  font-weight: 650;
 }
-.hall-dock button:disabled { opacity: 0.38; cursor: default; }
+.hall-dock .book { border: 0; background: white; color: #141414; }
+.hall-stadium .hall-dock .book { background: #ffb020; color: #1c1204; }
+.hall-cinema .hall-dock .book { background: #f0d7a2; color: #2a160c; }
+.hall-dock .ghost {
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  background: transparent;
+  color: inherit;
+  font-weight: 500;
+}
+.booked-note {
+  position: absolute;
+  z-index: 4;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  display: grid;
+  gap: 8px;
+  width: min(440px, calc(100% - 48px));
+  padding: 28px 28px 24px;
+  text-align: center;
+  border-radius: 20px;
+  background: #f4f1ea;
+  color: #141414;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+}
+.booked-note p { margin: 0; letter-spacing: 0.18em; text-transform: uppercase; font-size: 12px; }
+.booked-note strong { font-size: clamp(26px, 3vw, 34px); line-height: 1.15; font-weight: 560; }
+.hall-stadium .booked-note { background: #ffb020; color: #1c1204; }
+.hall-cinema .booked-note { background: #f0d7a2; color: #2a160c; }
+.hall-cinema .booked-note strong { font-family: Georgia, serif; font-weight: 500; }
+.booked-note.is-loading { justify-items: center; }
+.nav-spin {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  animation: nav-spin 0.7s linear infinite;
+}
+@keyframes nav-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) {
+  .nav-spin { animation: none; border-right-color: currentColor; opacity: 0.55; }
+}
+.success {
+  position: fixed;
+  z-index: 5;
+  top: 24px;
+  right: 28px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  width: max-content;
+  max-width: calc(100% - 32px);
+  margin: 0;
+  padding: 12px 12px 12px 18px;
+  border-radius: 999px;
+  background: #f4f1ea;
+  color: #141414;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.35);
+}
+.success button {
+  border: 0;
+  border-radius: 999px;
+  min-height: 34px;
+  padding: 0 12px;
+  background: #141414;
+  color: #f4f1ea;
+}
 .hall-cinema .hall-dock.is-waiting {
   left: 16px;
   right: 16px;
@@ -232,6 +446,23 @@ button { cursor: pointer; }
 .hall-cinema .hall-dock.is-waiting .quiet,
 .hall-cinema .hall-dock.is-waiting button { display: none; }
 .hall-cinema .hall-dock.is-waiting .legend { margin-left: auto; }
+.hall-stadium .hall-dock {
+  left: 50%;
+  bottom: 16px;
+  transform: translateX(-50%);
+  width: min(420px, calc(100% - 32px));
+}
+.hall-stadium .hall-dock.is-waiting {
+  width: max-content;
+  max-width: calc(100% - 32px);
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 14px;
+  pointer-events: none;
+}
+.hall-stadium .hall-dock.is-waiting .dock-title { font-size: 15px; white-space: nowrap; }
+.hall-stadium .hall-dock.is-waiting .quiet { display: none; }
 .hall-stadium { background: #05070c; }
 .hall-stadium .hall-bar {
   border-color: rgba(255, 176, 32, 0.55);
@@ -268,11 +499,12 @@ button { cursor: pointer; }
 }
 
 @media (max-width: 800px) {
+  .choose { height: auto; overflow: visible; }
+  html { scroll-snap-type: y proximity; }
   .doors { grid-template-columns: 1fr; }
-  .door { min-height: 34vh; }
+  .door { min-height: 78svh; scroll-snap-align: start; }
   .guest-stadium .split { grid-template-columns: 1fr; }
-  .hall-bar { grid-template-columns: 1fr auto; }
-  .hall-brand { display: none; }
+  .hall-nav .home { display: none; }
   .hall-cinema .hall-dock.is-waiting {
     display: grid;
     grid-template-columns: 1fr auto;

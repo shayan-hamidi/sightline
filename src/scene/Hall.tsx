@@ -13,6 +13,7 @@ type HallProps = {
   selectedIds: string[];
   blocked: (id: string) => boolean;
   onPick: (id: string) => void;
+  overview?: { position: Vec3; target: Vec3 };
 };
 
 const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -45,10 +46,10 @@ function CameraRig({ position, target, fov, lift }: { position: Vec3; target: Ve
   return null;
 }
 
-export function Hall({ place, selectedIds, blocked, onPick }: HallProps) {
+export function Hall({ place, selectedIds, blocked, onPick, overview }: HallProps) {
   const selected = place.seats.find((seat) => seat.id === selectedIds[0]) ?? null;
   const chosen = useMemo(() => new Set(selectedIds), [selectedIds]);
-  const view = selected ? eyeFromSeat(selected, place.stage) : place.overview;
+  const view = selected ? eyeFromSeat(selected, place.stage) : overview ?? place.overview;
   const fov = place.id === "cinema" ? (selected ? 40 : 50) : 40;
 
   return (

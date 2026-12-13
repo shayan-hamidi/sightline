@@ -54,6 +54,24 @@ const stadiumSeats = (): Seat[] => {
       });
     }
   }
+  for (let row = 0; row < 8; row += 1) {
+    let number = 0;
+    for (let i = 0; i < 18; i += 1) {
+      if (i === 8 || i === 9) continue;
+      n += 1;
+      number += 1;
+      const section = i < 8 ? 0 : 1;
+      seats.push({
+        id: `${String.fromCharCode(82 + row)}${number}`,
+        x: (i - 8.5) * 0.5,
+        y: 0.2 + row * 0.36,
+        z: -6.7 - row * 0.82,
+        yaw: 0,
+        taken: taken(n),
+        color: section === 0 ? "#1d4e86" : "#d5dde6",
+      });
+    }
+  }
   return seats;
 };
 
@@ -83,8 +101,8 @@ export const places: Record<PlaceId, PlaceModel> = {
     id: "stadium",
     title: "Stadium",
     kicker: "Night match",
-    line: "East stand. The match from your seat.",
-    ticket: "East stand · sit together",
+    line: "Both stands. The match from your seat.",
+    ticket: "Either stand · sit together",
     stageName: "the pitch",
     stage: [0, 0.45, 0],
     overview: { position: [0, 4.6, 13.8], target: [0, 0.9, 1.5] },
